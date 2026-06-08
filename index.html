@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>番茄钟</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:#f5f5f5;color:#333;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.app{background:#fff;border-radius:16px;padding:32px 36px 28px;width:360px;box-shadow:0 8px 32px rgba(0,0,0,.08);text-align:center}
+.tabs{display:flex;gap:8px;margin-bottom:28px}
+.tab{flex:1;padding:10px;border:none;border-radius:8px;background:#f0f0f0;color:#666;font-size:14px;cursor:pointer}
+.tab.active{background:#e74c3c;color:#fff;font-weight:600}
+.timer{font-size:72px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:2px;margin:8px 0 24px;color:#2c3e50}
+.btn-start{width:140px;height:48px;border:none;border-radius:24px;background:#e74c3c;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.btn-start:hover{filter:brightness(1.05)}
+.btn-start.pause{background:#95a5a6}
+.hint{margin-top:20px;font-size:13px;color:#999}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="tabs">
+    <button class="tab active" data-m="work">专注</button>
+    <button class="tab" data-m="short">短休息</button>
+    <button class="tab" data-m="long">长休息</button>
+  </div>
+  <div class="timer" id="t">25:00</div>
+  <button class="btn-start" id="btn">开始</button>
+  <p class="hint">25 分钟专注 · 5 分钟休息</p>
+</div>
+<script>
+const D={work:25*60,short:5*60,long:15*60};
+let mode='work',left=D.work,timer=null,run=false;
+const tEl=document.getElementById('t'),btn=document.getElementById('btn');
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const show=()=>{tEl.textContent=fmt(left);document.title=fmt(left)+' - 番茄钟'};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  if(run)return;
+  document.querySelector('.tab.active').classList.remove('active');
+  b.classList.add('active');
+  mode=b.dataset.m;left=D[mode];show();
+});
+btn.onclick=()=>{
+  if(run){clearInterval(timer);run=false;btn.textContent='继续';btn.classList.add('pause');return}
+  run=true;btn.textContent='暂停';btn.classList.remove('pause');
+  timer=setInterval(()=>{
+    if(--left<=0){
+      clearInterval(timer);run=false;left=D[mode];btn.textContent='开始';
+      new Notification('番茄钟',{body:mode==='work'?'专注完成，休息一下吧！':'休息结束，继续加油！'});
+      show();return;
+    }
+    show();
+  },1000);
+};
+show();
+</script>
+</body>
+</html>
